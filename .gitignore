@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+sorted_documents/
+data/
+.DS_Store
