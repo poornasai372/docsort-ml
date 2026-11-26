@@ -2,8 +2,10 @@ import hashlib
 import hmac
 import io
 import json
+import os
 import secrets
 import shutil
+import tempfile
 import uuid
 import zipfile
 from datetime import datetime, timezone
@@ -18,17 +20,22 @@ from pydantic import BaseModel
 from classifier import DocumentSorter, _sanitize_folder_name, extract_text
 
 BASE_DIR = Path(__file__).resolve().parent
-SORTED_DIR = BASE_DIR / "sorted_documents"
-DATA_DIR = BASE_DIR / "data"
+STATIC_DIR = BASE_DIR / "static"
+
+if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+    RUNTIME_DIR = Path(tempfile.gettempdir()) / "docsort"
+else:
+    RUNTIME_DIR = BASE_DIR
+
+SORTED_DIR = RUNTIME_DIR / "sorted_documents"
+DATA_DIR = RUNTIME_DIR / "data"
 METADATA_FILE = DATA_DIR / "metadata.json"
 LEARNED_FILE = DATA_DIR / "learned_examples.json"
 USERS_FILE = DATA_DIR / "users.json"
 SECRET_FILE = DATA_DIR / "secret.key"
-STATIC_DIR = BASE_DIR / "static"
 
 SORTED_DIR.mkdir(parents=True, exist_ok=True)
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="ML Document Sorter")
 sorter = DocumentSorter(LEARNED_FILE)
